@@ -1,0 +1,53 @@
+name: CI-CD-Azure
+on:
+  push:
+    branches: [ main ]
+
+permissions: contents: read
+
+env:
+  ACR_NAME: ${{ secrets.ACR_NAME }}
+  RESOURCE_GROUP: ${{ secrets.AZURE_RESOURCE_GROUP }}
+  AKS_NAME: ${{ secrets.AKS_NAME }}
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Login to Azure
+        uses: azure/login@v1
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+      - name: Azure ACR Login
+        run: az acr login --name ${{ secrets.ACR_NAME }}
+      - name: Build and push Orders image
+        run: |
+          az acr build --registry ${{ secrets.ACR_NAME }} --image orders:latest services/orders-service
+      - name: Build and push Inventory image
+        run: az acr build --registry ${{ secrets.ACR_NAME }} --image inventory:latest services/inventory-service
+      - name: Build and push Payments image
+        run: az acr build --registry ${{ secrets.ACR_NAME }} --image payments:latest services/payments-service
+      - name: Build and push Notifications image
+        run: az acr build --registry ${{ secrets.ACR_NAME }} --image notifications:latest services/notifications-service
+
+  deploy-to-aks:
+    runs-on: ubuntu-latest
+    needs: build-and-push
+    steps:
+      - uses: actions/checkout@v4
+      - name: Azure Login
+        uses: azure/login@v1
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+      - name: Get AKS Credentials
+        run: az aks get-credentials --resource-group ${{ secrets.AZURE_RESOURCE_GROUP }} --name ${{ secrets.AKS_NAME }} --overwrite-existing
+      - name: Replace image placeholders and apply manifests
+        env:
+          ACR_NAME: ${{ secrets.ACR_NAME }}
+        run: |
+          kubectl set image deployment/orders orders=${ACR_NAME}.azurecr.io/orders:latest -n order-platform || true
+          kubectl set image deployment/inventory inventory=${ACR_NAME}.azurecr.io/inventory:latest -n order-platform || true
+          kubectl set image deployment/payments payments=${ACR_NAME}.azurecr.io/payments:latest -n order-platform || true
+          kubectl set image deployment/notifications notifications=${ACR_NAME}.azurecr.io/notifications:latest -n order-platform || true
+          kubectl apply -k k8s/overlays/production

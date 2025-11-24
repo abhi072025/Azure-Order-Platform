@@ -1,0 +1,7 @@
+Client -> App Gateway/Ingress -> AKS (orders-service)
+orders-service -> Azure SQL (orders authoritative)
+orders-service -> publish OrderCreated -> Azure Service Bus Topic
+inventory-service subscribes to topic -> reserves stock
+payments-service processes payments and publishes PaymentCompleted -> orders-service
+notifications-service subscribes -> sends notifications
+Images stored in ACR. AKS in private VNet. Terraform provisions infra.

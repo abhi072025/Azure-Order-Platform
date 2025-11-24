@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notifications
+  namespace: order-platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: notifications
+  template:
+    metadata:
+      labels: { app: notifications }
+    spec:
+      containers:
+      - name: notifications
+        image: REPLACE_WITH_ACR/notifications:latest
+        ports: [{ containerPort: 80 }]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: notifications-svc
+  namespace: order-platform
+spec:
+  type: ClusterIP
+  selector: { app: notifications }
+  ports: [{ port: 80, targetPort: 80 }]

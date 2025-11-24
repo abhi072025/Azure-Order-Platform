@@ -1,0 +1,9 @@
+variable "location" { default = "westeurope" }
+variable "resource_group_name" { default = "rg-order-platform" }
+variable "vnet_cidr" { default = "10.0.0.0/16" }
+variable "aks_node_count" { default = 2 }
+variable "aks_node_vm_size" { default = "Standard_D2s_v3" }
+variable "sql_admin_username" { default = "sqladminuser" }
+variable "sql_admin_password" { type = string }
+variable "acr_name" { default = "orderplatformacr" }
+variable "servicebus_name" { default = "orderplatform-sb" }

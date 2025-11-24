@@ -1,0 +1,6 @@
+resources:
+  - ../../base/namespace.yaml
+  - ../../base/orders-deployment.yaml
+  - ../../base/inventory-deployment.yaml
+  - ../../base/payments-deployment.yaml
+  - ../../base/notifications-deployment.yaml

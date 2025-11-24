@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inventory
+  namespace: order-platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: inventory
+  template:
+    metadata:
+      labels: { app: inventory }
+    spec:
+      containers:
+      - name: inventory
+        image: REPLACE_WITH_ACR/inventory:latest
+        ports: [{ containerPort: 80 }]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: inventory-svc
+  namespace: order-platform
+spec:
+  type: ClusterIP
+  selector: { app: inventory }
+  ports: [{ port: 80, targetPort: 80 }]
